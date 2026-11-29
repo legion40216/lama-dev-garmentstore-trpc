@@ -27,21 +27,24 @@ function normalizeClientSearchParams(
   return result;
 }
 
+type SearchParamsInput =
+  | Record<string, string | string[] | undefined>
+  | URLSearchParams
+  | ReadonlyURLSearchParams;
+
+function isClientSearchParams(
+  input: SearchParamsInput
+): input is URLSearchParams | ReadonlyURLSearchParams {
+  return "entries" in input && typeof input.entries === "function";
+}
+
 // 3. Main Parser
 export function getValidatedSearchParams(
-  input:
-    | Record<string, string | string[] | undefined> // Server
-    | URLSearchParams // Client
-    | ReadonlyURLSearchParams // Client
+  input: SearchParamsInput
 ): SearchParamsValues {
-  
-  // Convert input to a standard object { key: "value" }
-  const normalized =
-    input && typeof (input as any).entries === "function"
-      ? normalizeClientSearchParams(input as URLSearchParams)
-      : normalizeServerSearchParams(input as Record<string, any>);
+  const normalized = isClientSearchParams(input)
+    ? normalizeClientSearchParams(input)
+    : normalizeServerSearchParams(input);
 
-  // Zod does the magic here.
-  // If normalized.category is "red", Zod returns the default category.
   return searchParamsSchema.parse(normalized);
 }

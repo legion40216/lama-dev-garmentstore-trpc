@@ -1,5 +1,9 @@
-export const navLinks = [
-];
+type NavLink = {
+  label: string;
+  href: string;
+};
+
+export const navLinks: NavLink[] = [];
 
 export const footerLinks = [
   {
